@@ -9,9 +9,16 @@
     planeFolder.add(guiParameters, 'planeZactive');
     planeFolder.add(guiParameters, 'planeZ', guiParameters.minZ*1.1, guiParameters.maxZ*1.1);
     
-    camera.position.x = Math.min((1.1)*Math.abs(guiParameters.minX), -1)
-    camera.position.y = Math.min((1.1)*Math.abs(guiParameters.minY), -1)
-    camera.position.z = Math.min((1.1)*Math.abs(guiParameters.minZ), -1)
+    // place the camera in direction (-1,-1,-1) from the center, far enough
+    // away that the bounding sphere of the box around the object is in view
+    const radius = Math.max(0.5*Math.hypot(guiParameters.maxX-guiParameters.minX,
+        guiParameters.maxY-guiParameters.minY, guiParameters.maxZ-guiParameters.minZ), 0.5);
+    const halfFov = Math.min(THREE.MathUtils.degToRad(camera.fov/2),
+        Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
+    const distance = 1.1*radius/Math.sin(halfFov);
+    camera.position.copy(center).addScaledVector(new THREE.Vector3(-1, -1, -1).normalize(), distance);
+    camera.far = Math.max(camera.far, 2*(distance+radius));
+    camera.updateProjectionMatrix();
     camera.lookAt(guiParameters.planeX,guiParameters.planeY,guiParameters.planeZ);
 
     scene.background = new THREE.Color( 'white' );
